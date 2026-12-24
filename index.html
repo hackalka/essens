@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="ESSENS: perfumería y cosmética. Descubre el catálogo y prepara tu pedido para compartirlo por WhatsApp.">
+  <meta name="theme-color" content="#d9a6ad"><title>ESSENS | Perfumería y Cosmética</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#">ESSENS<span>.</span></a><nav><a href="#perfumeria">Perfumería</a><a href="#cosmetica">Cosmética</a><a href="#catalogo">Catálogo</a></nav><button class="cart-button" id="openCart">Bolsa <span id="cartCount">0</span></button></header>
+<main>
+<section class="hero"><div class="hero-copy"><p class="eyebrow">TU ESENCIA, TU ESTILO</p><h1>Pequeños detalles.<br><em>Grandes sensaciones.</em></h1><p>Descubre nuestra selección de perfumería y cosmética ESSENS.</p><a class="primary" href="#catalogo">Explorar catálogo</a></div><div class="hero-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="hero-note">ESSENS<br><small>BEAUTY & FRAGRANCE</small></div></div></section>
+<section class="intro"><p class="eyebrow">DESCUBRE ESSENS</p><h2>Un catálogo para cada momento</h2><p>Encuentra tu próxima fragancia o ese imprescindible de belleza.</p></section>
+<section class="category-banners"><a id="perfumeria" class="category-tile perfume-tile" href="#catalogo" data-jump="perfumeria"><span>01 / FRAGANCIAS</span><strong>Perfumería</strong><small>Para ella, para él y unisex</small></a><a id="cosmetica" class="category-tile cosmetic-tile" href="#catalogo" data-jump="cosmetica"><span>02 / BEAUTY</span><strong>Cosmética</strong><small>Cuida cada detalle</small></a></section>
+<section class="catalog" id="catalogo"><div class="section-head"><div><p class="eyebrow">SELECCIÓN ESSENS</p><h2>Nuestro catálogo</h2></div><span id="resultCount" class="muted"></span></div>
+<div class="tools"><input id="search" type="search" placeholder="Buscar por nombre o referencia…" aria-label="Buscar productos"><select id="sectionFilter"><option value="">Todas las secciones</option><option value="perfumeria">Perfumería</option><option value="cosmetica">Cosmética</option></select><select id="categoryFilter"><option value="">Todas las categorías</option></select><select id="sort"><option value="featured">Destacados</option><option value="priceAsc">Precio: menor a mayor</option><option value="priceDesc">Precio: mayor a menor</option><option value="name">Nombre A–Z</option></select></div>
+<div id="products" class="products-grid" aria-live="polite"></div></section>
+<section class="note"><p class="eyebrow">¿NO ENCUENTRAS LO QUE BUSCAS?</p><h2>Estamos ampliando el catálogo.</h2><p>Algunas referencias pueden requerir confirmación de disponibilidad y precio.</p></section>
+</main>
+<footer><a class="brand" href="#">ESSENS<span>.</span></a><p>Perfumería · Cosmética</p><small>Catálogo informativo. Precios y disponibilidad sujetos a confirmación.</small></footer>
+<div class="drawer-backdrop" id="backdrop"></div><aside class="cart-drawer" id="cartDrawer" aria-label="Tu carrito" aria-hidden="true"><div class="drawer-head"><h2>Tu bolsa</h2><button id="closeCart" aria-label="Cerrar">×</button></div><div id="cartItems" class="cart-items"></div><div class="cart-bottom"><div class="total"><span>Total orientativo</span><strong id="cartTotal">0,00 €</strong></div><button class="primary full" id="shareOrder">Compartir pedido por WhatsApp</button><button class="text-button" id="clearCart">Vaciar bolsa</button><small>Se abrirá WhatsApp para que elijas el contacto y envíes el pedido.</small></div></aside>
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>
