@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Panel Admin · ESSENS</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --accent:#d9a6ad; --dark:#1f1f1f; --bg:#f7f5f5; --card:#fff; --border:#e5e0e0; --danger:#c0392b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--dark); }
+    .topbar { background:var(--dark); color:#fff; padding:1rem 1.5rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.75rem; }
+    .topbar h1 { margin:0; font-family:'Playfair Display',serif; font-size:1.3rem; }
+    .topbar-actions { display:flex; gap:.5rem; align-items:center; }
+    .container { max-width:1100px; margin:1.5rem auto; padding:0 1rem; }
+    .btn { border:0; border-radius:8px; padding:.6rem 1rem; font:inherit; font-weight:600; cursor:pointer; }
+    .btn-primary { background:var(--accent); color:var(--dark); }
+    .btn-light { background:#fff; color:var(--dark); border:1px solid var(--border); }
+    .btn-danger { background:var(--danger); color:#fff; }
+    .btn-sm { padding:.4rem .75rem; font-size:.85rem; }
+    .login-box { max-width:400px; margin:6rem auto; background:var(--card); padding:2rem; border-radius:16px; box-shadow:0 12px 35px rgba(0,0,0,.08); }
+    .login-box h2 { margin:0 0 1.2rem; font-family:'Playfair Display',serif; }
+    .field { display:flex; flex-direction:column; gap:.35rem; margin-bottom:.9rem; }
+    .field label { font-size:.85rem; font-weight:600; }
+    .field input, .field select, .field textarea { padding:.65rem .8rem; border:1px solid var(--border); border-radius:8px; font:inherit; width:100%; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:1rem; margin-top:1rem; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+    .card img { width:100%; height:180px; object-fit:cover; background:#eee; }
+    .no-img { width:100%; height:180px; display:flex; align-items:center; justify-content:center; background:#efe9ea; color:#777; font-size:.85rem; }
+    .card-body { padding:1rem; flex:1; display:flex; flex-direction:column; gap:.35rem; }
+    .card-meta { font-size:.78rem; color:#666; text-transform:uppercase; letter-spacing:.04em; }
+    .card-title { margin:0; font-size:1.05rem; }
+    .card-price { font-weight:700; font-size:1.1rem; margin-top:auto; padding-top:.5rem; }
+    .card-actions { display:flex; gap:.5rem; margin-top:.75rem; }
+    .toolbar { display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+    .toolbar input { flex:1; min-width:220px; padding:.65rem .85rem; border:1px solid var(--border); border-radius:8px; font:inherit; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; padding:1rem; z-index:1000; }
+    .modal-backdrop.open { display:flex; }
+    .modal { background:#fff; border-radius:16px; padding:1.5rem; width:100%; max-width:520px; max-height:92vh; overflow-y:auto; }
+    .modal h3 { margin:0 0 1rem; font-family:'Playfair Display',serif; }
+    .row-2 { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+    .preview-img { width:100%; max-height:160px; object-fit:contain; border-radius:8px; border:1px dashed var(--border); margin-top:.4rem; display:none; background:#fafafa; }
+    .check-row { display:flex; align-items:center; gap:.5rem; margin:.5rem 0 1rem; font-size:.9rem; font-weight:600; }
+    .toast { position:fixed; bottom:1.2rem; left:50%; transform:translateX(-50%); background:var(--dark); color:#fff; padding:.7rem 1.2rem; border-radius:999px; font-size:.9rem; opacity:0; pointer-events:none; transition:opacity .2s; z-index:2000; }
+    .toast.show { opacity:1; }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+
+<div id="loginView" class="login-box">
+  <h2>Panel Admin · ESSENS</h2>
+  <form id="loginForm">
+    <div class="field">
+      <label for="loginEmail">Correo de administrador</label>
+      <input type="email" id="loginEmail" required>
+    </div>
+    <div class="field">
+      <label for="loginPassword">Contraseña</label>
+      <input type="password" id="loginPassword" required>
+    </div>
+    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:.5rem">Entrar</button>
+  </form>
+</div>
+
+<div id="panelView" class="hidden">
+  <header class="topbar">
+    <h1>ESSENS · Panel de <span id="adminName">almudena</span></h1>
+    <div class="topbar-actions">
+      <a href="index.html" class="btn btn-light btn-sm" style="text-decoration:none">Ver tienda</a>
+      <button id="btnNew" class="btn btn-primary btn-sm">+ Nuevo producto</button>
+      <button id="btnLogout" class="btn btn-light btn-sm">Salir</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <input type="search" id="adminSearch" placeholder="Buscar producto por nombre, referencia o categoría…">
+      <span id="countLabel" style="font-size:.9rem;color:#555"></span>
+    </div>
+    <div id="productGrid" class="grid"></div>
+  </main>
+</div>
+
+<!-- Modal Crear / Editar -->
+<div id="editModal" class="modal-backdrop">
+  <div class="modal">
+    <h3 id="modalTitle">Nuevo producto</h3>
+    <form id="productForm">
+      <input type="hidden" id="prodId">
+      <div class="field">
+        <label for="prodName">Nombre del producto</label>
+        <input type="text" id="prodName" required>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="prodRef">Referencia</label>
+          <input type="text" id="prodRef" placeholder="Ej: W107">
+        </div>
+        <div class="field">
+          <label for="prodSize">Tamaño</label>
+          <input type="text" id="prodSize" placeholder="Ej: 50 ml">
+        </div>
+      </div>
+      <div class="field">
+        <label for="prodDesc">Descripción</label>
+        <textarea id="prodDesc" rows="2"></textarea>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="prodPrice">Precio (€)</label>
+          <input type="number" step="0.01" id="prodPrice" required>
+        </div>
+        <div class="field">
+          <label for="prodSection">Sección</label>
+          <select id="prodSection">
+            <option value="perfumeria">Perfumería</option>
+            <option value="cosmetica">Cosmética</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="prodCategory">Categoría</label>
+        <input type="text" id="prodCategory" placeholder="Ej: Mujer, Hombre, Facial…" value="General">
+      </div>
+      <div class="field">
+        <label for="prodImage">URL de la imagen</label>
+        <input type="url" id="prodImage" placeholder="https://...">
+        <img id="imgPreview" class="preview-img" alt="Vista previa">
+      </div>
+      <label class="check-row">
+        <input type="checkbox" id="prodFeatured"> Marcar como DESTACADO
+      </label>
+      <div style="display:flex;gap:.5rem">
+        <button type="submit" class="btn btn-primary" style="flex:1">Guardar cambios</button>
+        <button type="button" id="btnCancel" class="btn btn-light">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://jvfalgxvstmagmcevbje.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Tjbzv-BSeTNIBBcrptINgQ_il3AAkQ9';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const $ = s => document.querySelector(s);
+const euro = n => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(Number(n) || 0);
+const esc = (s = '') => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+let products = [];
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2300);
+}
+
+async function checkAuth() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) {
+    $('#loginView').classList.remove('hidden');
+    $('#panelView').classList.add('hidden');
+    return;
+  }
+  const { data: profile } = await sb.from('profiles').select('role, username').eq('id', user.id).single();
+  if (!profile || profile.role !== 'admin') {
+    await sb.auth.signOut();
+    toast('Esta cuenta no tiene permisos de administrador');
+    $('#loginView').classList.remove('hidden');
+    $('#panelView').classList.add('hidden');
+    return;
+  }
+  $('#adminName').textContent = profile.username || 'almudena';
+  $('#loginView').classList.add('hidden');
+  $('#panelView').classList.remove('hidden');
+  await loadProducts();
+}
+
+async function loadProducts() {
+  const { data, error } = await sb.from('products').select('*').order('created_at', { ascending: false });
+  if (error) { toast('Error al cargar productos'); return; }
+  products = data || [];
+  renderList();
+}
+
+function renderList() {
+  const q = ($('#adminSearch').value || '').toLowerCase();
+  const list = products.filter(p =>
+    `${p.name} ${p.reference || ''} ${p.category || ''} ${p.description || ''}`.toLowerCase().includes(q)
+  );
+  $('#countLabel').textContent = `${list.length} productos`;
+  $('#productGrid').innerHTML = list.map(p => `
+    <article class="card">
+      ${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="no-img">Sin imagen</div>`}
+      <div class="card-body">
+        <div class="card-meta">${esc(p.section || 'perfumeria')} · ${esc(p.category || 'General')} ${p.featured ? '· ★ DESTACADO' : ''}</div>
+        <h3 class="card-title">${esc(p.name)}</h3>
+        <div style="font-size:.85rem;color:#555">${p.reference ? 'Ref. ' + esc(p.reference) : ''} ${p.size ? '· ' + esc(p.size) : ''}</div>
+        <div class="card-price">${euro(p.price)}</div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm" style="flex:1" onclick="openEdit('${p.id}')">Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="removeProduct('${p.id}')">Eliminar</button>
+        </div>
+      </div>
+    </article>
+  `).join('') || '<p style="color:#666">No hay productos todavía. Pulsa "+ Nuevo producto".</p>';
+}
+
+window.openEdit = function(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  $('#modalTitle').textContent = 'Editar producto';
+  $('#prodId').value = p.id;
+  $('#prodName').value = p.name || '';
+  $('#prodRef').value = p.reference || '';
+  $('#prodSize').value = p.size || '';
+  $('#prodDesc').value = p.description || '';
+  $('#prodPrice').value = p.price ?? '';
+  $('#prodSection').value = p.section || 'perfumeria';
+  $('#prodCategory').value = p.category || 'General';
+  $('#prodImage').value = p.image_url || '';
+  $('#prodFeatured').checked = Boolean(p.featured);
+  updatePreview();
+  $('#editModal').classList.add('open');
+};
+
+window.removeProduct = async function(id) {
+  if (!confirm('¿Eliminar este producto del catálogo?')) return;
+  const { error } = await sb.from('products').delete().eq('id', id);
+  if (error) { toast('Error al eliminar'); return; }
+  toast('Producto eliminado');
+  await loadProducts();
+};
+
+function updatePreview() {
+  const url = $('#prodImage').value.trim();
+  const img = $('#imgPreview');
+  if (url) { img.src = url; img.style.display = 'block'; }
+  else { img.style.display = 'none'; }
+}
+
+$('#prodImage').addEventListener('input', updatePreview);
+$('#adminSearch').addEventListener('input', renderList);
+
+$('#btnNew').onclick = () => {
+  $('#modalTitle').textContent = 'Nuevo producto';
+  $('#productForm').reset();
+  $('#prodId').value = '';
+  $('#prodSection').value = 'perfumeria';
+  $('#prodCategory').value = 'General';
+  updatePreview();
+  $('#editModal').classList.add('open');
+};
+
+$('#btnCancel').onclick = () => $('#editModal').classList.remove('open');
+
+$('#productForm').onsubmit = async e => {
+  e.preventDefault();
+  const id = $('#prodId').value;
+  const payload = {
+    name: $('#prodName').value.trim(),
+    reference: $('#prodRef').value.trim(),
+    size: $('#prodSize').value.trim(),
+    description: $('#prodDesc').value.trim(),
+    price: parseFloat($('#prodPrice').value),
+    section: $('#prodSection').value,
+    category: $('#prodCategory').value.trim() || 'General',
+    image_url: $('#prodImage').value.trim() || null,
+    featured: $('#prodFeatured').checked,
+    active: true
+  };
+
+  let error;
+  if (id) {
+    ({ error } = await sb.from('products').update(payload).eq('id', id));
+  } else {
+    ({ error } = await sb.from('products').insert([payload]));
+  }
+  if (error) { toast('Error al guardar: ' + error.message); return; }
+  $('#editModal').classList.remove('open');
+  toast(id ? 'Producto actualizado' : 'Producto creado');
+  await loadProducts();
+};
+
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await sb.auth.signInWithPassword({
+    email: $('#loginEmail').value.trim(),
+    password: $('#loginPassword').value
+  });
+  if (error) { toast('Credenciales incorrectas'); return; }
+  await checkAuth();
+};
+
+$('#btnLogout').onclick = async () => {
+  await sb.auth.signOut();
+  await checkAuth();
+};
+
+checkAuth();
+</script>
+</body>
+</html>
