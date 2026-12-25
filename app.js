@@ -1,4 +1,4 @@
-// === CONFIGURACIÓN ===
+// === CONFIGURACIÓN PÚBLICA ===
 const SUPABASE_URL = 'https://jvfalgxvstmagmcevbje.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Tjbzv-BSeTNIBBcrptINgQ_il3AAkQ9';
 const WHATSAPP_NUMBER = '34654335586';
@@ -8,8 +8,7 @@ const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE
 const state = {
   products: [],
   cart: JSON.parse(localStorage.getItem('essens-cart') || '{}'),
-  favorites: JSON.parse(localStorage.getItem('essens-favs') || '[]'),
-  isAdmin: false
+  favorites: JSON.parse(localStorage.getItem('essens-favs') || '[]')
 };
 
 const $ = s => document.querySelector(s);
@@ -17,7 +16,6 @@ const euro = n => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 
 const esc = (s = '') => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 async function init() {
-  await checkSession();
   await loadProducts();
   updateCart();
 }
@@ -47,12 +45,11 @@ async function loadProducts() {
         return;
       }
     }
-    // Respaldo: si Supabase aún no tiene productos, carga tu JSON local
     const r = await fetch('data/products.json');
     const localData = await r.json();
     state.products = localData.map(p => ({ ...p, id: String(p.id) }));
   } catch (e) {
-    $('#products').innerHTML = '<p class="empty">No se pudo cargar el catálogo. Comprueba Supabase o data/products.json.</p>';
+    $('#products').innerHTML = '<p class="empty">No se pudo cargar el catálogo.</p>';
     return;
   }
   fillCategories();
@@ -99,7 +96,6 @@ function render() {
           <span class="price">${euro(p.price)}</span>
           <button class="add" data-add="${esc(p.id)}">Añadir +</button>
         </div>
-        ${state.isAdmin ? `<button class="text-button" data-del="${esc(p.id)}" style="color:#c0392b;margin-top:.4rem;font-size:.8rem">Eliminar producto</button>` : ''}
       </div>
     </article>
   `).join('') : '<p class="empty">No hay productos que coincidan con tu búsqueda.</p>';
@@ -159,8 +155,7 @@ function toast(t) {
   setTimeout(() => el.classList.remove('show'), 2200);
 }
 
-// === EVENTOS GLOBALES ===
-document.addEventListener('click', async e => {
+document.addEventListener('click', e => {
   const add = e.target.closest('[data-add]');
   if (add) {
     const id = add.dataset.add;
@@ -187,15 +182,6 @@ document.addEventListener('click', async e => {
     saveCart();
   }
 
-  const del = e.target.closest('[data-del]');
-  if (del && state.isAdmin && sb) {
-    if (!confirm('¿Eliminar este producto?')) return;
-    const { error } = await sb.from('products').delete().eq('id', del.dataset.del);
-    if (error) return toast('Error al eliminar');
-    toast('Producto eliminado');
-    await loadProducts();
-  }
-
   const jump = e.target.closest('[data-jump]');
   if (jump) {
     $('#sectionFilter').value = jump.dataset.jump;
@@ -213,7 +199,6 @@ $('#closeCart').onclick = closeCart;
 $('#backdrop').onclick = closeCart;
 $('#clearCart').onclick = () => { state.cart = {}; saveCart(); };
 
-// === ENVÍO DE WHATSAPP SOLO A TU NÚMERO ===
 $('#shareOrder').onclick = () => {
   const entries = Object.entries(state.cart).filter(([, q]) => q > 0);
   if (!entries.length) { toast('Tu bolsa está vacía'); return; }
@@ -230,67 +215,7 @@ $('#shareOrder').onclick = () => {
   }, 0);
 
   const msg = `Hola, quiero hacer este pedido de ESSENS:\n\n${lines.join('\n')}\n\nTotal orientativo: ${euro(total)}\n\n¿Me confirmáis disponibilidad?`;
-  const cleanNumber = WHATSAPP_NUMBER.replace(/\D/g, '');
-  window.open(`https://wa.me/${cleanNumber}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
 };
-
-// === SESIÓN ADMIN (almudena) ===
-async function checkSession() {
-  if (!sb) return;
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) {
-    state.isAdmin = false;
-    $('#adminBar')?.classList.remove('open');
-    return;
-  }
-  const { data: profile } = await sb.from('profiles').select('role').eq('id', user.id).single();
-  state.isAdmin = profile && profile.role === 'admin';
-  $('#adminBar')?.classList.toggle('open', state.isAdmin);
-}
-
-if ($('#openAdminLogin')) $('#openAdminLogin').onclick = () => $('#loginModal')?.classList.add('open');
-if ($('#closeLogin')) $('#closeLogin').onclick = () => $('#loginModal')?.classList.remove('open');
-if ($('#loginForm')) {
-  $('#loginForm').onsubmit = async e => {
-    e.preventDefault();
-    const { error } = await sb.auth.signInWithPassword({
-      email: $('#loginEmail').value,
-      password: $('#loginPassword').value
-    });
-    if (error) return toast('Credenciales incorrectas');
-    $('#loginModal').classList.remove('open');
-    await checkSession();
-    render();
-    toast('Sesión iniciada como almudena');
-  };
-}
-if ($('#adminLogout')) {
-  $('#adminLogout').onclick = async () => {
-    await sb.auth.signOut();
-    await checkSession();
-    render();
-    toast('Sesión cerrada');
-  };
-}
-if ($('#openAddProduct')) $('#openAddProduct').onclick = () => $('#productModal')?.classList.add('open');
-if ($('#closeProduct')) $('#closeProduct').onclick = () => $('#productModal')?.classList.remove('open');
-if ($('#productForm')) {
-  $('#productForm').onsubmit = async e => {
-    e.preventDefault();
-    const { error } = await sb.from('products').insert([{
-      name: $('#prodName').value,
-      description: $('#prodDesc').value,
-      price: parseFloat($('#prodPrice').value),
-      category: $('#prodCategory').value || 'General',
-      image_url: $('#prodImage').value || null,
-      active: true
-    }]);
-    if (error) return toast('Error al guardar: ' + error.message);
-    $('#productForm').reset();
-    $('#productModal').classList.remove('open');
-    await loadProducts();
-    toast('Producto añadido');
-  };
-}
 
 init();
