@@ -8,7 +8,8 @@ const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE
 const state = {
   products: [],
   cart: JSON.parse(localStorage.getItem('essens-cart') || '{}'),
-  favorites: JSON.parse(localStorage.getItem('essens-favs') || '[]')
+  favorites: JSON.parse(localStorage.getItem('essens-favs') || '[]'),
+  activeProductId: null
 };
 
 const $ = s => document.querySelector(s);
@@ -32,7 +33,8 @@ async function loadProducts() {
         state.products = data.map(p => ({
           id: String(p.id),
           name: p.name,
-          reference: p.reference || p.description || '',
+          reference: p.reference || '',
+          description: p.description || '',
           category: p.category || 'General',
           section: p.section || 'perfumeria',
           size: p.size || '',
@@ -47,7 +49,7 @@ async function loadProducts() {
     }
     const r = await fetch('data/products.json');
     const localData = await r.json();
-    state.products = localData.map(p => ({ ...p, id: String(p.id) }));
+    state.products = localData.map(p => ({ ...p, id: String(p.id), description: p.description || '' }));
   } catch (e) {
     $('#products').innerHTML = '<p class="empty">No se pudo cargar el catálogo.</p>';
     return;
@@ -71,7 +73,7 @@ function render() {
   let list = state.products.filter(p =>
     (!sec || p.section === sec) &&
     (!cat || p.category === cat) &&
-    (`${p.name} ${p.reference || ''} ${p.category || ''}`.toLowerCase().includes(q))
+    (`${p.name} ${p.reference || ''} ${p.category || ''} ${p.description || ''}`.toLowerCase().includes(q))
   );
 
   if (sort === 'priceAsc') list.sort((a, b) => a.price - b.price);
@@ -83,14 +85,14 @@ function render() {
 
   $('#products').innerHTML = list.length ? list.map(p => `
     <article class="product-card">
-      <div class="product-image">
+      <div class="product-image" data-open-detail="${esc(p.id)}" title="Ver detalles">
         ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : ''}
         <span class="product-tag">${p.featured ? 'DESTACADO' : p.section === 'perfumeria' ? 'PERFUMERÍA' : 'COSMÉTICA'}</span>
         <button class="favorite" data-fav="${esc(p.id)}" aria-label="Añadir a favoritos">${state.favorites.includes(p.id) ? '♥' : '♡'}</button>
       </div>
       <div class="product-info">
         <div class="product-category">${esc(p.category)}</div>
-        <h3>${esc(p.name)}</h3>
+        <h3 data-open-detail="${esc(p.id)}" style="cursor:pointer">${esc(p.name)}</h3>
         <div class="product-ref">${p.reference ? 'Ref. ' + esc(p.reference) : 'ESSENS'} ${p.size ? '· ' + esc(p.size) : ''}</div>
         <div class="product-bottom">
           <span class="price">${euro(p.price)}</span>
@@ -99,6 +101,30 @@ function render() {
       </div>
     </article>
   `).join('') : '<p class="empty">No hay productos que coincidan con tu búsqueda.</p>';
+}
+
+function openDetail(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  state.activeProductId = id;
+
+  $('#detailMedia').innerHTML = p.image
+    ? `<img src="${esc(p.image)}" alt="${esc(p.name)}">`
+    : `<div class="detail-no-img">Sin imagen disponible</div>`;
+
+  $('#detailMeta').textContent = `${p.section === 'perfumeria' ? 'Perfumería' : 'Cosmética'} · ${p.category}`;
+  $('#detailTitle').textContent = p.name;
+  $('#detailRef').textContent = [p.reference ? `Ref. ${p.reference}` : '', p.size || ''].filter(Boolean).join(' · ') || 'ESSENS';
+  $('#detailPrice').textContent = euro(p.price);
+  $('#detailDesc').textContent = p.description || 'Sin descripción disponible.';
+
+  $('#detailModal').classList.add('open');
+  $('#detailModal').setAttribute('aria-hidden', 'false');
+}
+
+function closeDetail() {
+  $('#detailModal').classList.remove('open');
+  $('#detailModal').setAttribute('aria-hidden', 'true');
 }
 
 function saveCart() {
@@ -156,14 +182,6 @@ function toast(t) {
 }
 
 document.addEventListener('click', e => {
-  const add = e.target.closest('[data-add]');
-  if (add) {
-    const id = add.dataset.add;
-    state.cart[id] = (state.cart[id] || 0) + 1;
-    saveCart();
-    toast('Añadido a tu bolsa');
-  }
-
   const fav = e.target.closest('[data-fav]');
   if (fav) {
     const id = fav.dataset.fav;
@@ -172,6 +190,22 @@ document.addEventListener('click', e => {
       : [...state.favorites, id];
     localStorage.setItem('essens-favs', JSON.stringify(state.favorites));
     render();
+    return;
+  }
+
+  const add = e.target.closest('[data-add]');
+  if (add) {
+    const id = add.dataset.add;
+    state.cart[id] = (state.cart[id] || 0) + 1;
+    saveCart();
+    toast('Añadido a tu bolsa');
+    return;
+  }
+
+  const detail = e.target.closest('[data-open-detail]');
+  if (detail) {
+    openDetail(detail.dataset.openDetail);
+    return;
   }
 
   const qty = e.target.closest('[data-qty]');
@@ -180,6 +214,7 @@ document.addEventListener('click', e => {
     state.cart[id] = (state.cart[id] || 0) + Number(qty.dataset.delta);
     if (state.cart[id] <= 0) delete state.cart[id];
     saveCart();
+    return;
   }
 
   const jump = e.target.closest('[data-jump]');
@@ -198,6 +233,20 @@ $('#openCart').onclick = openCart;
 $('#closeCart').onclick = closeCart;
 $('#backdrop').onclick = closeCart;
 $('#clearCart').onclick = () => { state.cart = {}; saveCart(); };
+
+$('#closeDetail').onclick = closeDetail;
+$('#detailModal').addEventListener('click', e => {
+  if (e.target.id === 'detailModal') closeDetail();
+});
+$('#detailAddBtn').onclick = () => {
+  if (!state.activeProductId) return;
+  state.cart[state.activeProductId] = (state.cart[state.activeProductId] || 0) + 1;
+  saveCart();
+  toast('Añadido a tu bolsa');
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeDetail();
+});
 
 $('#shareOrder').onclick = () => {
   const entries = Object.entries(state.cart).filter(([, q]) => q > 0);
