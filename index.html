@@ -10,29 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <style>
-    .admin-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:2000;padding:1rem}
-    .admin-modal-backdrop.open{display:flex}
-    .admin-modal{background:#fff;border-radius:16px;padding:1.5rem;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.18)}
-    .admin-modal h3{margin:0 0 1rem;font-family:'Playfair Display',serif}
-    .admin-field{display:flex;flex-direction:column;gap:.35rem;margin-bottom:.85rem}
-    .admin-field label{font-size:.85rem;font-weight:600}
-    .admin-field input,.admin-field select,.admin-field textarea{padding:.65rem .8rem;border:1px solid #ddd;border-radius:8px;font:inherit}
-    .admin-bar{display:none;background:#1f1f1f;color:#fff;padding:.55rem 1rem;font-size:.85rem;align-items:center;justify-content:space-between;gap:1rem;position:sticky;top:0;z-index:1000}
-    .admin-bar.open{display:flex}
-    .admin-bar button{background:#d9a6ad;color:#111;border:0;border-radius:6px;padding:.35rem .75rem;font-weight:600;cursor:pointer}
-    .admin-link{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;font-size:.8rem;opacity:.7;margin-top:.5rem}
-  </style>
 </head>
 <body>
-
-<div class="admin-bar" id="adminBar">
-  <span>Panel Admin · <strong>almudena</strong></span>
-  <div>
-    <button id="openAddProduct" type="button">+ Nuevo producto</button>
-    <button id="adminLogout" type="button" style="background:#fff">Salir</button>
-  </div>
-</div>
 
 <header class="topbar">
   <a class="brand" href="#">ESSENS<span>.</span></a>
@@ -116,8 +95,7 @@
 <footer>
   <a class="brand" href="#">ESSENS<span>.</span></a>
   <p>Perfumería · Cosmética</p>
-  <small>Catálogo informativo. Precios y disponibilidad sujetos a confirmación.</small><br>
-  <button class="admin-link" id="openAdminLogin" type="button">Acceso administración</button>
+  <small>Catálogo informativo. Precios y disponibilidad sujetos a confirmación.</small>
 </footer>
 
 <div class="drawer-backdrop" id="backdrop"></div>
@@ -138,69 +116,8 @@
   </div>
 </aside>
 
-<!-- Modal Login Admin -->
-<div class="admin-modal-backdrop" id="loginModal">
-  <div class="admin-modal">
-    <h3>Acceso Administración</h3>
-    <form id="loginForm">
-      <div class="admin-field">
-        <label for="loginEmail">Correo de Supabase</label>
-        <input type="email" id="loginEmail" required>
-      </div>
-      <div class="admin-field">
-        <label for="loginPassword">Contraseña</label>
-        <input type="password" id="loginPassword" required>
-      </div>
-      <div style="display:flex;gap:.5rem;margin-top:1rem">
-        <button class="primary full" type="submit">Entrar</button>
-        <button class="text-button" type="button" id="closeLogin">Cancelar</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- Modal Añadir Producto -->
-<div class="admin-modal-backdrop" id="productModal">
-  <div class="admin-modal">
-    <h3>Nuevo producto</h3>
-    <form id="productForm">
-      <div class="admin-field">
-        <label for="prodName">Nombre</label>
-        <input type="text" id="prodName" required>
-      </div>
-      <div class="admin-field">
-        <label for="prodDesc">Descripción / Referencia</label>
-        <textarea id="prodDesc" rows="2"></textarea>
-      </div>
-      <div class="admin-field">
-        <label for="prodPrice">Precio (€)</label>
-        <input type="number" step="0.01" id="prodPrice" required>
-      </div>
-      <div class="admin-field">
-        <label for="prodSection">Sección</label>
-        <select id="prodSection">
-          <option value="perfumeria">Perfumería</option>
-          <option value="cosmetica">Cosmética</option>
-        </select>
-      </div>
-      <div class="admin-field">
-        <label for="prodCategory">Categoría</label>
-        <input type="text" id="prodCategory" placeholder="Ej: Mujer, Hombre, Facial…" value="general">
-      </div>
-      <div class="admin-field">
-        <label for="prodImage">URL de imagen (opcional)</label>
-        <input type="url" id="prodImage" placeholder="https://...">
-      </div>
-      <div style="display:flex;gap:.5rem;margin-top:1rem">
-        <button class="primary full" type="submit">Guardar producto</button>
-        <button class="text-button" type="button" id="closeProduct">Cancelar</button>
-      </div>
-    </form>
-  </div>
-</div>
-
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
