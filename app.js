@@ -93,7 +93,7 @@ function render() {
       <div class="product-info">
         <div class="product-category">${esc(p.category)}</div>
         <h3 data-open-detail="${esc(p.id)}" style="cursor:pointer">${esc(p.name)}</h3>
-        <div class="product-ref">${p.reference ? 'Ref. ' + esc(p.reference) : 'ESSENS'} ${p.size ? '· ' + esc(p.size) : ''}</div>
+        <div class="product-ref">${p.reference ? 'Ref. ' + esc(p.reference) : 'Fragancias'} ${p.size ? '· ' + esc(p.size) : ''}</div>
         <div class="product-bottom">
           <span class="price">${euro(p.price)}</span>
           <button class="add" data-add="${esc(p.id)}">Añadir +</button>
@@ -114,7 +114,7 @@ function openDetail(id) {
 
   $('#detailMeta').textContent = `${p.section === 'perfumeria' ? 'Perfumería' : 'Cosmética'} · ${p.category}`;
   $('#detailTitle').textContent = p.name;
-  $('#detailRef').textContent = [p.reference ? `Ref. ${p.reference}` : '', p.size || ''].filter(Boolean).join(' · ') || 'ESSENS';
+  $('#detailRef').textContent = [p.reference ? `Ref. ${p.reference}` : '', p.size || ''].filter(Boolean).join(' · ') || 'Fragancias';
   $('#detailPrice').textContent = euro(p.price);
   $('#detailDesc').textContent = p.description || 'Sin descripción disponible.';
 
@@ -263,7 +263,7 @@ $('#shareOrder').onclick = () => {
     return s + (p ? p.price : 0) * q;
   }, 0);
 
-  const msg = `Hola, quiero hacer este pedido de ESSENS:\n\n${lines.join('\n')}\n\nTotal orientativo: ${euro(total)}\n\n¿Me confirmáis disponibilidad?`;
+  const msg = `Hola, quiero hacer este pedido de Fragancias:\n\n${lines.join('\n')}\n\nTotal: ${euro(total)}\n\n¿Me confirmáis disponibilidad?`;
   window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
 };
 
