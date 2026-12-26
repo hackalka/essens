@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="ESSENS: perfumería y cosmética. Descubre el catálogo y envía tu pedido directamente por WhatsApp.">
+  <meta name="description" content="Fragancias: perfumería y cosmética. Descubre el catálogo y envía tu pedido directamente por WhatsApp.">
   <meta name="theme-color" content="#d9a6ad">
-  <title>Fragancias | ESSENS</title>
+  <title>Fragancias | Perfumería y Cosmética</title>
 
   <!-- PWA: Android & iPhone -->
   <link rel="manifest" href="manifest.json">
@@ -56,7 +56,7 @@
 <body>
 
 <header class="topbar">
-  <a class="brand" href="#">ESSENS<span>.</span></a>
+  <a class="brand" href="#">Fragancias<span>.</span></a>
   <nav>
     <a href="#perfumeria">Perfumería</a>
     <a href="#cosmetica">Cosmética</a>
@@ -70,18 +70,18 @@
     <div class="hero-copy">
       <p class="eyebrow">TU ESENCIA, TU ESTILO</p>
       <h1>Pequeños detalles.<br><em>Grandes sensaciones.</em></h1>
-      <p>Descubre nuestra selección de perfumería y cosmética ESSENS.</p>
+      <p>Descubre nuestra selección de perfumería y cosmética en Fragancias.</p>
       <a class="primary" href="#catalogo">Explorar catálogo</a>
     </div>
     <div class="hero-art">
       <div class="orb orb-one"></div>
       <div class="orb orb-two"></div>
-      <div class="hero-note">ESSENS<br><small>BEAUTY &amp; FRAGRANCE</small></div>
+      <div class="hero-note">FRAGANCIAS<br><small>BEAUTY &amp; FRAGRANCE</small></div>
     </div>
   </section>
 
   <section class="intro">
-    <p class="eyebrow">DESCUBRE ESSENS</p>
+    <p class="eyebrow">DESCUBRE FRAGANCIAS</p>
     <h2>Un catálogo para cada momento</h2>
     <p>Encuentra tu próxima fragancia o ese imprescindible de belleza.</p>
   </section>
@@ -102,7 +102,7 @@
   <section class="catalog" id="catalogo">
     <div class="section-head">
       <div>
-        <p class="eyebrow">SELECCIÓN ESSENS</p>
+        <p class="eyebrow">SELECCIÓN FRAGANCIAS</p>
         <h2>Nuestro catálogo</h2>
       </div>
       <span id="resultCount" class="muted"></span>
@@ -135,7 +135,7 @@
 </main>
 
 <footer>
-  <a class="brand" href="#">ESSENS<span>.</span></a>
+  <a class="brand" href="#">Fragancias<span>.</span></a>
   <p>Perfumería · Cosmética</p>
   <small>Catálogo informativo. Precios y disponibilidad sujetos a confirmación.</small>
 </footer>
@@ -193,16 +193,14 @@
 
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script>
-  // Registrar Service Worker (necesario para instalar en Android)
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     });
   }
 
-  // Lógica del banner de instalación (Android + iPhone)
   const installBanner = document.getElementById('installBanner');
   const installBtn = document.getElementById('installBtn');
   const installDismiss = document.getElementById('installDismiss');
