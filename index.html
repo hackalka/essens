@@ -5,7 +5,16 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="ESSENS: perfumería y cosmética. Descubre el catálogo y envía tu pedido directamente por WhatsApp.">
   <meta name="theme-color" content="#d9a6ad">
-  <title>ESSENS | Perfumería y Cosmética</title>
+  <title>Fragancias | ESSENS</title>
+
+  <!-- PWA: Android & iPhone -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Fragancias">
+  <meta name="mobile-web-app-capable" content="yes">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
@@ -25,6 +34,19 @@
     .detail-ref { font-size:.9rem; color:#555; }
     .detail-price { font-size:1.4rem; font-weight:700; margin:.25rem 0; }
     .detail-desc { font-size:.95rem; line-height:1.6; color:#333; white-space:pre-line; border-top:1px solid #eee; padding-top:.85rem; margin-top:.25rem; flex:1; }
+
+    /* Botón y modal de instalar app */
+    .install-banner { display:none; position:fixed; bottom:1rem; left:50%; transform:translateX(-50%); background:#1f1f1f; color:#fff; padding:.75rem 1rem; border-radius:999px; box-shadow:0 10px 30px rgba(0,0,0,.22); z-index:1200; align-items:center; gap:.75rem; font-size:.9rem; max-width:92vw; }
+    .install-banner.show { display:flex; }
+    .install-banner button { background:#d9a6ad; color:#111; border:0; border-radius:999px; padding:.4rem .85rem; font:inherit; font-weight:700; cursor:pointer; white-space:nowrap; }
+    .install-banner .install-dismiss { background:transparent; color:#fff; opacity:.75; padding:.2rem .4rem; font-size:1.1rem; }
+
+    .ios-guide-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; z-index:1800; padding:1rem; }
+    .ios-guide-backdrop.open { display:flex; }
+    .ios-guide { background:#fff; border-radius:18px; padding:1.5rem; max-width:340px; width:100%; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.2); }
+    .ios-guide h3 { margin:0 0 .75rem; font-family:'Playfair Display',serif; }
+    .ios-guide p { margin:.5rem 0; font-size:.92rem; line-height:1.5; color:#333; }
+
     @media (max-width:720px) {
       .detail-modal { grid-template-columns:1fr; }
       .detail-media { min-height:240px; max-height:340px; }
@@ -151,8 +173,75 @@
   </div>
 </div>
 
+<!-- Banner flotante para instalar la app -->
+<div class="install-banner" id="installBanner">
+  <span>Instalar <strong>Fragancias</strong></span>
+  <button id="installBtn" type="button">Añadir al móvil</button>
+  <button class="install-dismiss" id="installDismiss" type="button" aria-label="Cerrar">×</button>
+</div>
+
+<!-- Guía rápida solo para iPhone (Safari) -->
+<div class="ios-guide-backdrop" id="iosGuide">
+  <div class="ios-guide">
+    <h3>Añadir Fragancias a tu iPhone</h3>
+    <p>1. Pulsa el botón <strong>Compartir</strong> en la barra inferior de Safari.</p>
+    <p>2. Desliza y elige <strong>Añadir a pantalla de inicio</strong>.</p>
+    <p>3. Pulsa <strong>Añadir</strong> arriba a la derecha.</p>
+    <button class="primary full" id="closeIosGuide" type="button" style="margin-top:1rem">Entendido</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
+<script>
+  // Registrar Service Worker (necesario para instalar en Android)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+
+  // Lógica del banner de instalación (Android + iPhone)
+  const installBanner = document.getElementById('installBanner');
+  const installBtn = document.getElementById('installBtn');
+  const installDismiss = document.getElementById('installDismiss');
+  const iosGuide = document.getElementById('iosGuide');
+  const closeIosGuide = document.getElementById('closeIosGuide');
+
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const dismissed = localStorage.getItem('fragancias_install_dismissed') === '1';
+  let deferredPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!isStandalone && !dismissed) installBanner.classList.add('show');
+  });
+
+  if (isIos && !isStandalone && !dismissed) {
+    installBanner.classList.add('show');
+  }
+
+  installBtn.addEventListener('click', async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBanner.classList.remove('show');
+    } else if (isIos) {
+      iosGuide.classList.add('open');
+    }
+  });
+
+  installDismiss.addEventListener('click', () => {
+    installBanner.classList.remove('show');
+    localStorage.setItem('fragancias_install_dismissed', '1');
+  });
+
+  closeIosGuide.addEventListener('click', () => iosGuide.classList.remove('open'));
+  iosGuide.addEventListener('click', e => { if (e.target === iosGuide) iosGuide.classList.remove('open'); });
+</script>
 </body>
 </html>
