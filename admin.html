@@ -3,306 +3,406 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
-  <title>Panel Admin · ESSENS</title>
+  <title>Panel Admin | Fragancias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <style>
-    :root { --accent:#d9a6ad; --dark:#1f1f1f; --bg:#f7f5f5; --card:#fff; --border:#e5e0e0; --danger:#c0392b; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--dark); }
-    .topbar { background:var(--dark); color:#fff; padding:1rem 1.5rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.75rem; }
-    .topbar h1 { margin:0; font-family:'Playfair Display',serif; font-size:1.3rem; }
-    .topbar-actions { display:flex; gap:.5rem; align-items:center; }
-    .container { max-width:1100px; margin:1.5rem auto; padding:0 1rem; }
-    .btn { border:0; border-radius:8px; padding:.6rem 1rem; font:inherit; font-weight:600; cursor:pointer; }
-    .btn-primary { background:var(--accent); color:var(--dark); }
-    .btn-light { background:#fff; color:var(--dark); border:1px solid var(--border); }
-    .btn-danger { background:var(--danger); color:#fff; }
-    .btn-sm { padding:.4rem .75rem; font-size:.85rem; }
-    .login-box { max-width:400px; margin:6rem auto; background:var(--card); padding:2rem; border-radius:16px; box-shadow:0 12px 35px rgba(0,0,0,.08); }
-    .login-box h2 { margin:0 0 1.2rem; font-family:'Playfair Display',serif; }
-    .field { display:flex; flex-direction:column; gap:.35rem; margin-bottom:.9rem; }
-    .field label { font-size:.85rem; font-weight:600; }
-    .field input, .field select, .field textarea { padding:.65rem .8rem; border:1px solid var(--border); border-radius:8px; font:inherit; width:100%; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:1rem; margin-top:1rem; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
-    .card img { width:100%; height:180px; object-fit:cover; background:#eee; }
-    .no-img { width:100%; height:180px; display:flex; align-items:center; justify-content:center; background:#efe9ea; color:#777; font-size:.85rem; }
-    .card-body { padding:1rem; flex:1; display:flex; flex-direction:column; gap:.35rem; }
-    .card-meta { font-size:.78rem; color:#666; text-transform:uppercase; letter-spacing:.04em; }
-    .card-title { margin:0; font-size:1.05rem; }
-    .card-price { font-weight:700; font-size:1.1rem; margin-top:auto; padding-top:.5rem; }
-    .card-actions { display:flex; gap:.5rem; margin-top:.75rem; }
-    .toolbar { display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; justify-content:space-between; }
-    .toolbar input { flex:1; min-width:220px; padding:.65rem .85rem; border:1px solid var(--border); border-radius:8px; font:inherit; }
-    .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; padding:1rem; z-index:1000; }
-    .modal-backdrop.open { display:flex; }
-    .modal { background:#fff; border-radius:16px; padding:1.5rem; width:100%; max-width:520px; max-height:92vh; overflow-y:auto; }
-    .modal h3 { margin:0 0 1rem; font-family:'Playfair Display',serif; }
-    .row-2 { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
-    .preview-img { width:100%; max-height:160px; object-fit:contain; border-radius:8px; border:1px dashed var(--border); margin-top:.4rem; display:none; background:#fafafa; }
-    .check-row { display:flex; align-items:center; gap:.5rem; margin:.5rem 0 1rem; font-size:.9rem; font-weight:600; }
-    .toast { position:fixed; bottom:1.2rem; left:50%; transform:translateX(-50%); background:var(--dark); color:#fff; padding:.7rem 1.2rem; border-radius:999px; font-size:.9rem; opacity:0; pointer-events:none; transition:opacity .2s; z-index:2000; }
-    .toast.show { opacity:1; }
-    .hidden { display:none !important; }
+    :root {
+      --bg: #f8f5f5;
+      --card: #ffffff;
+      --text: #1f1f1f;
+      --muted: #666;
+      --accent: #d9a6ad;
+      --accent-dark: #b97d85;
+      --border: #e6dddd;
+      --danger: #c0392b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+    header { background: #1f1f1f; color: #fff; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; }
+    header h1 { margin: 0; font-family: 'Playfair Display', serif; font-size: 1.35rem; }
+    header a { color: var(--accent); text-decoration: none; font-size: .9rem; }
+    .container { max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 6px 20px rgba(0,0,0,.04); }
+    .hidden { display: none !important; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: .35rem; color: #333; }
+    input, select, textarea { width: 100%; padding: .65rem .75rem; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; }
+    textarea { min-height: 110px; resize: vertical; }
+    button { cursor: pointer; font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: .65rem 1.1rem; transition: opacity .15s; }
+    button:hover { opacity: .9; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .btn-primary { background: var(--text); color: #fff; }
+    .btn-accent { background: var(--accent); color: #111; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: .35rem .65rem; font-size: .82rem; }
+    .actions { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; }
+    .upload-box { border: 1.5px dashed var(--accent-dark); border-radius: 10px; padding: .9rem; background: #fdf9fa; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+    .upload-preview { width: 76px; height: 76px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); background: #fff; }
+    .upload-info { flex: 1; min-width: 200px; }
+    .upload-info small { color: var(--muted); display: block; margin-top: .35rem; }
+    .checkbox-row { display: flex; gap: 1.5rem; align-items: center; margin-top: .5rem; }
+    .checkbox-row label { display: flex; align-items: center; gap: .45rem; margin: 0; font-weight: 500; cursor: pointer; }
+    .checkbox-row input { width: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { text-align: left; padding: .65rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .thumb { width: 46px; height: 46px; border-radius: 6px; object-fit: cover; background: #f0eaea; display: block; }
+    .msg { padding: .7rem 1rem; border-radius: 8px; margin-top: .75rem; font-size: .9rem; }
+    .msg.ok { background: #e8f5e9; color: #2e7d32; }
+    .msg.err { background: #fdecea; color: #c0392b; }
+    .table-wrap { overflow-x: auto; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+    .toolbar input { max-width: 280px; }
   </style>
 </head>
 <body>
 
-<div id="loginView" class="login-box">
-  <h2>Panel Admin · ESSENS</h2>
-  <form id="loginForm">
-    <div class="field">
-      <label for="loginEmail">Correo de administrador</label>
-      <input type="email" id="loginEmail" required>
-    </div>
-    <div class="field">
-      <label for="loginPassword">Contraseña</label>
-      <input type="password" id="loginPassword" required>
-    </div>
-    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:.5rem">Entrar</button>
-  </form>
-</div>
+<header>
+  <h1>Admin · Fragancias</h1>
+  <div style="display:flex;gap:1rem;align-items:center;">
+    <a href="index.html" target="_blank" rel="noopener">Ver tienda ↗</a>
+    <button id="logoutBtn" class="btn-accent btn-sm hidden" type="button">Cerrar sesión</button>
+  </div>
+</header>
 
-<div id="panelView" class="hidden">
-  <header class="topbar">
-    <h1>ESSENS · Panel de <span id="adminName">almudena</span></h1>
-    <div class="topbar-actions">
-      <a href="index.html" class="btn btn-light btn-sm" style="text-decoration:none">Ver tienda</a>
-      <button id="btnNew" class="btn btn-primary btn-sm">+ Nuevo producto</button>
-      <button id="btnLogout" class="btn btn-light btn-sm">Salir</button>
-    </div>
-  </header>
-
-  <main class="container">
-    <div class="toolbar">
-      <input type="search" id="adminSearch" placeholder="Buscar producto por nombre, referencia o categoría…">
-      <span id="countLabel" style="font-size:.9rem;color:#555"></span>
-    </div>
-    <div id="productGrid" class="grid"></div>
-  </main>
-</div>
-
-<div id="editModal" class="modal-backdrop">
-  <div class="modal">
-    <h3 id="modalTitle">Nuevo producto</h3>
-    <form id="productForm">
-      <input type="hidden" id="prodId">
-      <div class="field">
-        <label for="prodName">Nombre del producto</label>
-        <input type="text" id="prodName" required>
+<div class="container">
+  <!-- LOGIN -->
+  <section id="loginCard" class="card" style="max-width:420px;margin:3rem auto;">
+    <h2 style="margin-top:0;font-family:'Playfair Display',serif;">Iniciar sesión</h2>
+    <form id="loginForm">
+      <div style="margin-bottom:.85rem;">
+        <label for="loginEmail">Correo electrónico</label>
+        <input id="loginEmail" type="email" required placeholder="tu@correo.com">
       </div>
-      <div class="row-2">
-        <div class="field">
-          <label for="prodRef">Referencia</label>
-          <input type="text" id="prodRef" placeholder="Ej: M001">
-        </div>
-        <div class="field">
-          <label for="prodSize">Tamaño</label>
-          <input type="text" id="prodSize" placeholder="Ej: 50 ml">
-        </div>
+      <div style="margin-bottom:1rem;">
+        <label for="loginPass">Contraseña</label>
+        <input id="loginPass" type="password" required placeholder="••••••••">
       </div>
-      <div class="field">
-        <label for="prodDesc">Descripción</label>
-        <textarea id="prodDesc" rows="6"></textarea>
-      </div>
-      <div class="row-2">
-        <div class="field">
-          <label for="prodPrice">Precio (€)</label>
-          <input type="number" step="0.01" id="prodPrice" required>
-        </div>
-        <div class="field">
-          <label for="prodSection">Sección</label>
-          <select id="prodSection">
-            <option value="perfumeria">Perfumería</option>
-            <option value="cosmetica">Cosmética</option>
-          </select>
-        </div>
-      </div>
-      <div class="field">
-        <label for="prodCategory">Categoría</label>
-        <input type="text" id="prodCategory" placeholder="Ej: Mujer, Hombre, Facial…" value="General">
-      </div>
-      <div class="field">
-        <label for="prodImage">URL de la imagen</label>
-        <input type="url" id="prodImage" placeholder="https://...">
-        <img id="imgPreview" class="preview-img" alt="Vista previa">
-      </div>
-      <label class="check-row">
-        <input type="checkbox" id="prodFeatured"> Marcar como DESTACADO
-      </label>
-      <div style="display:flex;gap:.5rem">
-        <button type="submit" class="btn btn-primary" style="flex:1">Guardar cambios</button>
-        <button type="button" id="btnCancel" class="btn btn-light">Cancelar</button>
-      </div>
+      <button class="btn-primary" style="width:100%;" type="submit">Entrar</button>
+      <div id="loginMsg"></div>
     </form>
+  </section>
+
+  <!-- PANEL ADMIN -->
+  <div id="adminPanel" class="hidden">
+    <section class="card">
+      <h2 id="formTitle" style="margin-top:0;font-family:'Playfair Display',serif;">Añadir / Editar producto</h2>
+      <form id="productForm">
+        <input type="hidden" id="prodId">
+        <div class="form-grid">
+          <div>
+            <label for="prodName">Nombre *</label>
+            <input id="prodName" type="text" required placeholder="Ej. Dior Sauvage">
+          </div>
+          <div>
+            <label for="prodRef">Referencia</label>
+            <input id="prodRef" type="text" placeholder="Ej. M025">
+          </div>
+          <div>
+            <label for="prodSection">Sección</label>
+            <select id="prodSection">
+              <option value="perfumeria">Perfumería</option>
+              <option value="cosmetica">Cosmética</option>
+            </select>
+          </div>
+          <div>
+            <label for="prodCategory">Categoría</label>
+            <input id="prodCategory" type="text" placeholder="Ej. Hombre · Clásicos">
+          </div>
+          <div>
+            <label for="prodPrice">Precio (€) *</label>
+            <input id="prodPrice" type="number" step="0.01" min="0" required placeholder="26.10">
+          </div>
+          <div>
+            <label for="prodSize">Tamaño</label>
+            <input id="prodSize" type="text" placeholder="Ej. 50 ml">
+          </div>
+
+          <!-- SUBIDA DE IMAGEN A SUPABASE STORAGE -->
+          <div class="full">
+            <label for="prodFile">Subir foto desde tu móvil o PC</label>
+            <div class="upload-box">
+              <img id="imgPreview" class="upload-preview hidden" alt="Vista previa">
+              <div class="upload-info">
+                <input id="prodFile" type="file" accept="image/*">
+                <small id="uploadStatus">Elige una imagen (JPG, PNG, WEBP). Se subirá al bucket <strong>productos</strong> al guardar.</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="full">
+            <label for="prodImage">O pega directamente una URL de imagen</label>
+            <input id="prodImage" type="url" placeholder="https://...">
+          </div>
+
+          <div class="full">
+            <label for="prodDesc">Descripción</label>
+            <textarea id="prodDesc" placeholder="Notas olfativas, detalles, equivalencia..."></textarea>
+          </div>
+          <div class="full checkbox-row">
+            <label><input id="prodFeatured" type="checkbox"> Destacado</label>
+            <label><input id="prodActive" type="checkbox" checked> Activo (visible en tienda)</label>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="saveBtn" class="btn-primary" type="submit">Guardar producto</button>
+          <button id="resetBtn" class="btn-outline" type="button">Limpiar / Nuevo</button>
+        </div>
+        <div id="formMsg"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <h2 style="margin:0;font-family:'Playfair Display',serif;">Productos (<span id="countSpan">0</span>)</h2>
+        <input id="searchAdmin" type="search" placeholder="Buscar por nombre o ref…">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Foto</th>
+              <th>Nombre</th>
+              <th>Ref.</th>
+              <th>Categoría</th>
+              <th>Precio</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="productsBody"></tbody>
+        </table>
+      </div>
+    </section>
   </div>
 </div>
 
-<div id="toast" class="toast"></div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = 'https://jvfalgxvstmagmcevbje.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Tjbzv-BSeTNIBBcrptINgQ_il3AAkQ9';
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const SUPABASE_URL = 'https://jvfalgxvstmagmcevbje.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Tjbzv-BSeTNIBBcrptINgQ_il3AAkQ9';
+  const STORAGE_BUCKET = 'productos';
 
-const $ = s => document.querySelector(s);
-const euro = n => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(Number(n) || 0);
-const esc = (s = '') => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const $ = s => document.querySelector(s);
 
-let products = [];
+  let allProducts = [];
 
-function toast(msg) {
-  const t = $('#toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2300);
-}
-
-async function checkAuth() {
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) {
-    $('#loginView').classList.remove('hidden');
-    $('#panelView').classList.add('hidden');
-    return;
+  function showMsg(el, text, isErr = false) {
+    el.innerHTML = `<div class="msg ${isErr ? 'err' : 'ok'}">${text}</div>`;
   }
-  const { data: profile } = await sb.from('profiles').select('role, username').eq('id', user.id).single();
-  if (!profile || profile.role !== 'admin') {
+
+  function updatePreview(url) {
+    const img = $('#imgPreview');
+    if (url) {
+      img.src = url;
+      img.classList.remove('hidden');
+    } else {
+      img.src = '';
+      img.classList.add('hidden');
+    }
+  }
+
+  async function checkSession() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) {
+      $('#loginCard').classList.add('hidden');
+      $('#adminPanel').classList.remove('hidden');
+      $('#logoutBtn').classList.remove('hidden');
+      await loadProducts();
+    } else {
+      $('#loginCard').classList.remove('hidden');
+      $('#adminPanel').classList.add('hidden');
+      $('#logoutBtn').classList.add('hidden');
+    }
+  }
+
+  $('#loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('#loginEmail').value.trim();
+    const password = $('#loginPass').value;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      showMsg($('#loginMsg'), 'Error al entrar: ' + error.message, true);
+      return;
+    }
+    $('#loginMsg').innerHTML = '';
+    await checkSession();
+  });
+
+  $('#logoutBtn').addEventListener('click', async () => {
     await sb.auth.signOut();
-    toast('Esta cuenta no tiene permisos de administrador');
-    $('#loginView').classList.remove('hidden');
-    $('#panelView').classList.add('hidden');
-    return;
+    await checkSession();
+  });
+
+  $('#prodFile').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => updatePreview(ev.target.result);
+    reader.readAsDataURL(file);
+    $('#uploadStatus').textContent = `Seleccionado: ${file.name} (${Math.round(file.size / 1024)} KB). Pulsa "Guardar producto" para subirlo.`;
+  });
+
+  $('#prodImage').addEventListener('input', e => {
+    if (!$('#prodFile').files.length) updatePreview(e.target.value.trim());
+  });
+
+  async function uploadImageIfSelected(ref) {
+    const file = $('#prodFile').files[0];
+    if (!file) return null;
+
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const safeRef = (ref || 'prod').toLowerCase().replace(/[^a-z0-9-_]/g, '');
+    const filePath = `${safeRef}-${Date.now()}.${ext}`;
+
+    $('#uploadStatus').textContent = 'Subiendo imagen a Supabase Storage…';
+    const { error: upErr } = await sb.storage
+      .from(STORAGE_BUCKET)
+      .upload(filePath, file, { cacheControl: '3600', upsert: true });
+
+    if (upErr) throw new Error('No se pudo subir la imagen: ' + upErr.message);
+
+    const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
+    return data.publicUrl;
   }
-  $('#adminName').textContent = profile.username || 'almudena';
-  $('#loginView').classList.add('hidden');
-  $('#panelView').classList.remove('hidden');
-  await loadProducts();
-}
 
-async function loadProducts() {
-  const { data, error } = await sb.from('products').select('*').order('created_at', { ascending: false });
-  if (error) { toast('Error al cargar productos'); return; }
-  products = data || [];
-  renderList();
-}
+  function resetForm() {
+    $('#productForm').reset();
+    $('#prodId').value = '';
+    $('#prodActive').checked = true;
+    $('#formTitle').textContent = 'Añadir producto';
+    $('#uploadStatus').innerHTML = 'Elige una imagen (JPG, PNG, WEBP). Se subirá al bucket <strong>productos</strong> al guardar.';
+    updatePreview('');
+  }
 
-function renderList() {
-  const q = ($('#adminSearch').value || '').toLowerCase();
-  const list = products.filter(p =>
-    `${p.name} ${p.reference || ''} ${p.category || ''} ${p.description || ''}`.toLowerCase().includes(q)
-  );
-  $('#countLabel').textContent = `${list.length} productos`;
-  $('#productGrid').innerHTML = list.map(p => `
-    <article class="card">
-      ${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="no-img">Sin imagen</div>`}
-      <div class="card-body">
-        <div class="card-meta">${esc(p.section || 'perfumeria')} · ${esc(p.category || 'General')} ${p.featured ? '· ★ DESTACADO' : ''}</div>
-        <h3 class="card-title">${esc(p.name)}</h3>
-        <div style="font-size:.85rem;color:#555">${p.reference ? 'Ref. ' + esc(p.reference) : ''} ${p.size ? '· ' + esc(p.size) : ''}</div>
-        <div class="card-price">${euro(p.price)}</div>
-        <div class="card-actions">
-          <button class="btn btn-primary btn-sm" style="flex:1" onclick="openEdit('${p.id}')">Editar</button>
-          <button class="btn btn-danger btn-sm" onclick="removeProduct('${p.id}')">Eliminar</button>
-        </div>
-      </div>
-    </article>
-  `).join('') || '<p style="color:#666">No hay productos todavía. Pulsa "+ Nuevo producto".</p>';
-}
+  $('#resetBtn').addEventListener('click', () => {
+    resetForm();
+    $('#formMsg').innerHTML = '';
+  });
 
-window.openEdit = function(id) {
-  const p = products.find(x => x.id === id);
-  if (!p) return;
-  $('#modalTitle').textContent = 'Editar producto';
-  $('#prodId').value = p.id;
-  $('#prodName').value = p.name || '';
-  $('#prodRef').value = p.reference || '';
-  $('#prodSize').value = p.size || '';
-  $('#prodDesc').value = p.description || '';
-  $('#prodPrice').value = p.price ?? '';
-  $('#prodSection').value = p.section || 'perfumeria';
-  $('#prodCategory').value = p.category || 'General';
-  $('#prodImage').value = p.image_url || '';
-  $('#prodFeatured').checked = Boolean(p.featured);
-  updatePreview();
-  $('#editModal').classList.add('open');
-};
+  $('#productForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const saveBtn = $('#saveBtn');
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Guardando…';
+    $('#formMsg').innerHTML = '';
 
-window.removeProduct = async function(id) {
-  if (!confirm('¿Eliminar este producto del catálogo?')) return;
-  const { error } = await sb.from('products').delete().eq('id', id);
-  if (error) { toast('Error al eliminar'); return; }
-  toast('Producto eliminado');
-  await loadProducts();
-};
+    try {
+      const id = $('#prodId').value;
+      const ref = $('#prodRef').value.trim();
+      let imageUrl = $('#prodImage').value.trim() || null;
 
-function updatePreview() {
-  const url = $('#prodImage').value.trim();
-  const img = $('#imgPreview');
-  if (url) { img.src = url; img.style.display = 'block'; }
-  else { img.style.display = 'none'; }
-}
+      const uploadedUrl = await uploadImageIfSelected(ref);
+      if (uploadedUrl) {
+        imageUrl = uploadedUrl;
+        $('#prodImage').value = uploadedUrl;
+      }
 
-$('#prodImage').addEventListener('input', updatePreview);
-$('#adminSearch').addEventListener('input', renderList);
+      const payload = {
+        name: $('#prodName').value.trim(),
+        reference: ref || null,
+        section: $('#prodSection').value,
+        category: $('#prodCategory').value.trim() || 'General',
+        price: Number($('#prodPrice').value) || 0,
+        size: $('#prodSize').value.trim() || null,
+        image_url: imageUrl,
+        description: $('#prodDesc').value.trim() || null,
+        featured: $('#prodFeatured').checked,
+        active: $('#prodActive').checked
+      };
 
-$('#btnNew').onclick = () => {
-  $('#modalTitle').textContent = 'Nuevo producto';
-  $('#productForm').reset();
-  $('#prodId').value = '';
-  $('#prodSection').value = 'perfumeria';
-  $('#prodCategory').value = 'General';
-  updatePreview();
-  $('#editModal').classList.add('open');
-};
+      const { error } = id
+        ? await sb.from('products').update(payload).eq('id', id)
+        : await sb.from('products').insert(payload);
 
-$('#btnCancel').onclick = () => $('#editModal').classList.remove('open');
+      if (error) throw error;
 
-$('#productForm').onsubmit = async e => {
-  e.preventDefault();
-  const id = $('#prodId').value;
-  const payload = {
-    name: $('#prodName').value.trim(),
-    reference: $('#prodRef').value.trim(),
-    size: $('#prodSize').value.trim(),
-    description: $('#prodDesc').value.trim(),
-    price: parseFloat($('#prodPrice').value),
-    section: $('#prodSection').value,
-    category: $('#prodCategory').value.trim() || 'General',
-    image_url: $('#prodImage').value.trim() || null,
-    featured: $('#prodFeatured').checked,
-    active: true
+      showMsg($('#formMsg'), id ? 'Producto actualizado correctamente.' : 'Producto añadido correctamente.');
+      resetForm();
+      await loadProducts();
+    } catch (err) {
+      showMsg($('#formMsg'), err.message || 'Error al guardar.', true);
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Guardar producto';
+    }
+  });
+
+  async function loadProducts() {
+    const { data, error } = await sb
+      .from('products')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      $('#productsBody').innerHTML = `<tr><td colspan="7">Error cargando productos: ${error.message}</td></tr>`;
+      return;
+    }
+    allProducts = data || [];
+    renderTable();
+  }
+
+  function renderTable() {
+    const q = ($('#searchAdmin').value || '').toLowerCase();
+    const list = allProducts.filter(p =>
+      `${p.name || ''} ${p.reference || ''} ${p.category || ''}`.toLowerCase().includes(q)
+    );
+    $('#countSpan').textContent = list.length;
+
+    $('#productsBody').innerHTML = list.map(p => `
+      <tr>
+        <td>${p.image_url ? `<img class="thumb" src="${p.image_url}" alt="">` : '<div class="thumb"></div>'}</td>
+        <td><strong>${p.name}</strong></td>
+        <td>${p.reference || '—'}</td>
+        <td>${p.category || '—'}</td>
+        <td>${Number(p.price || 0).toFixed(2).replace('.', ',')} €</td>
+        <td>${p.active ? 'Activo' : 'Oculto'}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn-outline btn-sm" type="button" onclick="editProduct('${p.id}')">Editar</button>
+          <button class="btn-danger btn-sm" type="button" onclick="deleteProduct('${p.id}')">Borrar</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  window.editProduct = id => {
+    const p = allProducts.find(x => String(x.id) === String(id));
+    if (!p) return;
+    $('#prodId').value = p.id;
+    $('#prodName').value = p.name || '';
+    $('#prodRef').value = p.reference || '';
+    $('#prodSection').value = p.section || 'perfumeria';
+    $('#prodCategory').value = p.category || '';
+    $('#prodPrice').value = p.price ?? '';
+    $('#prodSize').value = p.size || '';
+    $('#prodImage').value = p.image_url || '';
+    $('#prodDesc').value = p.description || '';
+    $('#prodFeatured').checked = Boolean(p.featured);
+    $('#prodActive').checked = p.active !== false;
+    $('#prodFile').value = '';
+    $('#formTitle').textContent = `Editando: ${p.name}`;
+    updatePreview(p.image_url || '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  let error;
-  if (id) {
-    ({ error } = await sb.from('products').update(payload).eq('id', id));
-  } else {
-    ({ error } = await sb.from('products').insert([payload]));
-  }
-  if (error) { toast('Error al guardar: ' + error.message); return; }
-  $('#editModal').classList.remove('open');
-  toast(id ? 'Producto actualizado' : 'Producto creado');
-  await loadProducts();
-};
+  window.deleteProduct = async id => {
+    if (!confirm('¿Seguro que quieres borrar este producto?')) return;
+    const { error } = await sb.from('products').delete().eq('id', id);
+    if (error) {
+      alert('Error al borrar: ' + error.message);
+      return;
+    }
+    await loadProducts();
+  };
 
-$('#loginForm').onsubmit = async e => {
-  e.preventDefault();
-  const { error } = await sb.auth.signInWithPassword({
-    email: $('#loginEmail').value.trim(),
-    password: $('#loginPassword').value
-  });
-  if (error) { toast('Credenciales incorrectas'); return; }
-  await checkAuth();
-};
+  $('#searchAdmin').addEventListener('input', renderTable);
 
-$('#btnLogout').onclick = async () => {
-  await sb.auth.signOut();
-  await checkAuth();
-};
-
-checkAuth();
+  checkSession();
 </script>
 </body>
 </html>
