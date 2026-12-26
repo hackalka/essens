@@ -1,203 +1,287 @@
-// ==========================================
-// CONFIGURACIÓN DE IMÁGENES
-// ==========================================
-// Opción A: Carpeta "img" en tu mismo repositorio de GitHub (recomendado)
+// === CONFIGURACIÓN PÚBLICA ===
+const SUPABASE_URL = 'https://jvfalgxvstmagmcevbje.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Tjbzv-BSeTNIBBcrptINgQ_il3AAkQ9';
+const WHATSAPP_NUMBER = '34654335586';
+
+// Ruta base de tus imágenes locales en GitHub (carpeta img/)
 const BASE_URL_IMAGENES = './img/';
 
-// Opción B: Si en el futuro usas Supabase Storage, comenta la línea de arriba
-// y descomenta esta cambiando TU_PROYECTO y TU_BUCKET:
-// const BASE_URL_IMAGENES = 'https://TU_PROYECTO.supabase.co/storage/v1/object/public/TU_BUCKET/';
+const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 
-// ==========================================
-// LISTA COMPLETA DE PRODUCTOS (113 referencias)
-// ==========================================
-// Cambia "nombre" y "precio" según tu catálogo real.
-// La imagen se cargará automáticamente buscando ./img/{ref}.png
-const productos = [
-  // --- Línea LUX ---
-  { ref: 'LUX03', nombre: 'Perfume Niche LUX03', precio: '35€' },
-  { ref: 'LUX04', nombre: 'Perfume Niche LUX04', precio: '35€' },
-  { ref: 'LUX05', nombre: 'Perfume Niche LUX05', precio: '35€' },
-  { ref: 'LUX06', nombre: 'Perfume Niche LUX06', precio: '35€' },
-  { ref: 'LUX07', nombre: 'Perfume Niche LUX07', precio: '35€' },
-  { ref: 'LUX08', nombre: 'Perfume Niche LUX08', precio: '35€' },
-  { ref: 'LUX09', nombre: 'Perfume Niche LUX09', precio: '35€' },
-  { ref: 'LUX10', nombre: 'Perfume Niche LUX10', precio: '35€' },
+const state = {
+  products: [],
+  cart: JSON.parse(localStorage.getItem('essens-cart') || '{}'),
+  favorites: JSON.parse(localStorage.getItem('essens-favs') || '[]'),
+  activeProductId: null
+};
 
-  // --- Línea Hombre (M) ---
-  { ref: 'M001', nombre: 'Perfume Hombre M001', precio: '20€' },
-  { ref: 'M008', nombre: 'Perfume Hombre M008', precio: '20€' },
-  { ref: 'M013', nombre: 'Perfume Hombre M013', precio: '20€' },
-  { ref: 'M015', nombre: 'Perfume Hombre M015', precio: '20€' },
-  { ref: 'M016', nombre: 'Perfume Hombre M016', precio: '20€' },
-  { ref: 'M022', nombre: 'Perfume Hombre M022', precio: '20€' },
-  { ref: 'M024', nombre: 'Perfume Hombre M024', precio: '20€' },
-  { ref: 'M025', nombre: 'Perfume Hombre M025', precio: '20€' },
-  { ref: 'M028', nombre: 'Perfume Hombre M028', precio: '20€' },
-  { ref: 'M029', nombre: 'Perfume Hombre M029', precio: '20€' },
-  { ref: 'M034', nombre: 'Perfume Hombre M034', precio: '20€' },
-  { ref: 'M036', nombre: 'Perfume Hombre M036', precio: '20€' },
-  { ref: 'M038', nombre: 'Perfume Hombre M038', precio: '20€' },
-  { ref: 'M040', nombre: 'Perfume Hombre M040', precio: '20€' },
-  { ref: 'M041', nombre: 'Perfume Hombre M041', precio: '20€' },
-  { ref: 'M042', nombre: 'Perfume Hombre M042', precio: '20€' },
-  { ref: 'M043', nombre: 'Perfume Hombre M043', precio: '20€' },
-  { ref: 'M044', nombre: 'Perfume Hombre M044', precio: '20€' },
-  { ref: 'M045', nombre: 'Perfume Hombre M045', precio: '20€' },
-  { ref: 'M046', nombre: 'Perfume Hombre M046', precio: '20€' },
-  { ref: 'M047', nombre: 'Perfume Hombre M047', precio: '20€' },
-  { ref: 'M048', nombre: 'Perfume Hombre M048', precio: '20€' },
-  { ref: 'M049', nombre: 'Perfume Hombre M049', precio: '20€' },
-  { ref: 'M050', nombre: 'Perfume Hombre M050', precio: '20€' },
-  { ref: 'M051', nombre: 'Perfume Hombre M051', precio: '20€' },
-  { ref: 'M809', nombre: 'Perfume Hombre M809', precio: '25€' },
-  { ref: 'M901', nombre: 'Perfume Hombre M901', precio: '25€' },
-  { ref: 'M902', nombre: 'Perfume Hombre M902', precio: '25€' },
-  { ref: 'M903', nombre: 'Perfume Hombre M903', precio: '25€' },
-  { ref: 'M904', nombre: 'Perfume Hombre M904', precio: '25€' },
-  { ref: 'M905', nombre: 'Perfume Hombre M905', precio: '25€' },
-  { ref: 'M906', nombre: 'Perfume Hombre M906', precio: '25€' },
+const $ = s => document.querySelector(s);
+const euro = n => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(Number(n) || 0);
+const esc = (s = '') => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  // --- Línea Mujer (W) ---
-  { ref: 'W102', nombre: 'Perfume Mujer W102', precio: '20€' },
-  { ref: 'W104', nombre: 'Perfume Mujer W104', precio: '20€' },
-  { ref: 'W105', nombre: 'Perfume Mujer W105', precio: '20€' },
-  { ref: 'W106', nombre: 'Perfume Mujer W106', precio: '20€' },
-  { ref: 'W107', nombre: 'Perfume Mujer W107', precio: '20€' },
-  { ref: 'W110', nombre: 'Perfume Mujer W110', precio: '20€' },
-  { ref: 'W111', nombre: 'Perfume Mujer W111', precio: '20€' },
-  { ref: 'W113', nombre: 'Perfume Mujer W113', precio: '20€' },
-  { ref: 'W114', nombre: 'Perfume Mujer W114', precio: '20€' },
-  { ref: 'W115', nombre: 'Perfume Mujer W115', precio: '20€' },
-  { ref: 'W116', nombre: 'Perfume Mujer W116', precio: '20€' },
-  { ref: 'W117', nombre: 'Perfume Mujer W117', precio: '20€' },
-  { ref: 'W118', nombre: 'Perfume Mujer W118', precio: '20€' },
-  { ref: 'W124', nombre: 'Perfume Mujer W124', precio: '20€' },
-  { ref: 'W127', nombre: 'Perfume Mujer W127', precio: '20€' },
-  { ref: 'W130', nombre: 'Perfume Mujer W130', precio: '20€' },
-  { ref: 'W137', nombre: 'Perfume Mujer W137', precio: '20€' },
-  { ref: 'W138', nombre: 'Perfume Mujer W138', precio: '20€' },
-  { ref: 'W141', nombre: 'Perfume Mujer W141', precio: '20€' },
-  { ref: 'W142', nombre: 'Perfume Mujer W142', precio: '20€' },
-  { ref: 'W143', nombre: 'Perfume Mujer W143', precio: '20€' },
-  { ref: 'W144', nombre: 'Perfume Mujer W144', precio: '20€' },
-  { ref: 'W145', nombre: 'Perfume Mujer W145', precio: '20€' },
-  { ref: 'W148', nombre: 'Perfume Mujer W148', precio: '20€' },
-  { ref: 'W149', nombre: 'Perfume Mujer W149', precio: '20€' },
-  { ref: 'W150', nombre: 'Perfume Mujer W150', precio: '20€' },
-  { ref: 'W151', nombre: 'Perfume Mujer W151', precio: '20€' },
-  { ref: 'W153', nombre: 'Perfume Mujer W153', precio: '20€' },
-  { ref: 'W156', nombre: 'Perfume Mujer W156', precio: '20€' },
-  { ref: 'W157', nombre: 'Perfume Mujer W157', precio: '20€' },
-  { ref: 'W158', nombre: 'Perfume Mujer W158', precio: '20€' },
-  { ref: 'W168', nombre: 'Perfume Mujer W168', precio: '20€' },
-  { ref: 'W171', nombre: 'Perfume Mujer W171', precio: '20€' },
-  { ref: 'W172', nombre: 'Perfume Mujer W172', precio: '20€' },
-  { ref: 'W174', nombre: 'Perfume Mujer W174', precio: '20€' },
-  { ref: 'W175', nombre: 'Perfume Mujer W175', precio: '20€' },
-  { ref: 'W176', nombre: 'Perfume Mujer W176', precio: '20€' },
-  { ref: 'W177', nombre: 'Perfume Mujer W177', precio: '20€' },
-  { ref: 'W178', nombre: 'Perfume Mujer W178', precio: '20€' },
-  { ref: 'W179', nombre: 'Perfume Mujer W179', precio: '20€' },
-  { ref: 'W181', nombre: 'Perfume Mujer W181', precio: '20€' },
-  { ref: 'W182', nombre: 'Perfume Mujer W182', precio: '20€' },
-  { ref: 'W183', nombre: 'Perfume Mujer W183', precio: '20€' },
-  { ref: 'W184', nombre: 'Perfume Mujer W184', precio: '20€' },
-  { ref: 'W185', nombre: 'Perfume Mujer W185', precio: '20€' },
-  { ref: 'W186', nombre: 'Perfume Mujer W186', precio: '20€' },
-  { ref: 'W187', nombre: 'Perfume Mujer W187', precio: '20€' },
-  { ref: 'W188', nombre: 'Perfume Mujer W188', precio: '20€' },
-  { ref: 'W189', nombre: 'Perfume Mujer W189', precio: '20€' },
-  { ref: 'W190', nombre: 'Perfume Mujer W190', precio: '20€' },
-  { ref: 'W191', nombre: 'Perfume Mujer W191', precio: '20€' },
-  { ref: 'W192', nombre: 'Perfume Mujer W192', precio: '20€' },
-  { ref: 'W193', nombre: 'Perfume Mujer W193', precio: '20€' },
-  { ref: 'W194', nombre: 'Perfume Mujer W194', precio: '20€' },
-  { ref: 'W195', nombre: 'Perfume Mujer W195', precio: '20€' },
-  { ref: 'W196', nombre: 'Perfume Mujer W196', precio: '20€' },
-  { ref: 'W197', nombre: 'Perfume Mujer W197', precio: '20€' },
-  { ref: 'W198', nombre: 'Perfume Mujer W198', precio: '20€' },
-  { ref: 'W199', nombre: 'Perfume Mujer W199', precio: '20€' },
-  { ref: 'W200', nombre: 'Perfume Mujer W200', precio: '20€' },
-  { ref: 'W201', nombre: 'Perfume Mujer W201', precio: '20€' },
-  { ref: 'W202', nombre: 'Perfume Mujer W202', precio: '20€' },
-  { ref: 'W203', nombre: 'Perfume Mujer W203', precio: '20€' },
-  { ref: 'W204', nombre: 'Perfume Mujer W204', precio: '20€' },
-  { ref: 'W209', nombre: 'Perfume Mujer W209', precio: '20€' },
-  { ref: 'W210', nombre: 'Perfume Mujer W210', precio: '20€' },
-  { ref: 'W211', nombre: 'Perfume Mujer W211', precio: '20€' },
-  { ref: 'W901', nombre: 'Perfume Mujer W901', precio: '25€' },
-  { ref: 'W903', nombre: 'Perfume Mujer W903', precio: '25€' },
-  { ref: 'W904', nombre: 'Perfume Mujer W904', precio: '25€' },
-  { ref: 'W909', nombre: 'Perfume Mujer W909', precio: '25€' },
-  { ref: 'W910', nombre: 'Perfume Mujer W910', precio: '25€' },
-  { ref: 'W911', nombre: 'Perfume Mujer W911', precio: '25€' }
-];
-
-// ==========================================
-// FUNCIÓN AUTOMÁTICA DE IMÁGENES
-// ==========================================
-const IMAGEN_POR_DEFECTO =
-  'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 120%22>' +
-  '<rect width=%22120%22 height=%22120%22 fill=%22%23f0f0f0%22/>' +
-  '<text x=%2250%%22 y=%2252%%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 ' +
-  'fill=%22%23999%22 font-family=%22sans-serif%22 font-size=%2214%22>Sin foto</text></svg>';
-
-function obtenerImagenProducto(referencia) {
-  if (!referencia) return IMAGEN_POR_DEFECTO;
-  const refLimpia = String(referencia).trim().toUpperCase();
+// Detecta automáticamente la imagen por su referencia (ej: "w102" -> "./img/W102.png")
+function obtenerImagenProducto(p) {
+  if (p.image_url) return p.image_url;
+  if (p.image) return p.image;
+  if (!p.reference) return '';
+  const refLimpia = String(p.reference).trim().toUpperCase();
   return `${BASE_URL_IMAGENES}${refLimpia}.png`;
 }
 
-// ==========================================
-// MOSTRAR PRODUCTOS EN PANTALLA
-// ==========================================
-const contenedorCatalogo = document.getElementById('catalogo');
-const buscador = document.getElementById('buscador');
+async function init() {
+  await loadProducts();
+  updateCart();
+}
 
-function renderizarProductos(lista) {
-  contenedorCatalogo.innerHTML = '';
+async function loadProducts() {
+  try {
+    if (sb) {
+      const { data, error } = await sb
+        .from('products')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-  if (lista.length === 0) {
-    contenedorCatalogo.innerHTML =
-      '<p style="grid-column: 1 / -1; text-align: center; color: #666;">No se encontraron perfumes.</p>';
+      if (!error && data && data.length) {
+        state.products = data.map(p => ({
+          id: String(p.id),
+          name: p.name,
+          reference: p.reference || '',
+          description: p.description || '',
+          category: p.category || 'General',
+          section: p.section || 'perfumeria',
+          size: p.size || '',
+          price: Number(p.price) || 0,
+          image: obtenerImagenProducto(p),
+          featured: Boolean(p.featured)
+        }));
+        fillCategories();
+        render();
+        return;
+      }
+    }
+    const r = await fetch('data/products.json');
+    const localData = await r.json();
+    state.products = localData.map(p => ({
+      ...p,
+      id: String(p.id),
+      description: p.description || '',
+      image: obtenerImagenProducto(p)
+    }));
+  } catch (e) {
+    $('#products').innerHTML = '<p class="empty">No se pudo cargar el catálogo.</p>';
+    return;
+  }
+  fillCategories();
+  render();
+}
+
+function fillCategories() {
+  const cats = [...new Set(state.products.map(p => p.category).filter(Boolean))].sort();
+  $('#categoryFilter').innerHTML = '<option value="">Todas las categorías</option>' +
+    cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+}
+
+function render() {
+  const q = ($('#search')?.value || '').toLowerCase();
+  const sec = $('#sectionFilter')?.value || '';
+  const cat = $('#categoryFilter')?.value || '';
+  const sort = $('#sort')?.value || 'featured';
+
+  let list = state.products.filter(p =>
+    (!sec || p.section === sec) &&
+    (!cat || p.category === cat) &&
+    (`${p.name} ${p.reference || ''} ${p.category || ''} ${p.description || ''}`.toLowerCase().includes(q))
+  );
+
+  if (sort === 'priceAsc') list.sort((a, b) => a.price - b.price);
+  if (sort === 'priceDesc') list.sort((a, b) => b.price - a.price);
+  if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  if (sort === 'featured') list.sort((a, b) => Number(b.featured) - Number(a.featured));
+
+  $('#resultCount').textContent = `${list.length} productos`;
+
+  $('#products').innerHTML = list.length ? list.map(p => `
+    <article class="product-card">
+      <div class="product-image" data-open-detail="${esc(p.id)}" title="Ver detalles">
+        ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none'">` : ''}
+        <span class="product-tag">${p.featured ? 'DESTACADO' : p.section === 'perfumeria' ? 'PERFUMERÍA' : 'COSMÉTICA'}</span>
+        <button class="favorite" data-fav="${esc(p.id)}" aria-label="Añadir a favoritos">${state.favorites.includes(p.id) ? '♥' : '♡'}</button>
+      </div>
+      <div class="product-info">
+        <div class="product-category">${esc(p.category)}</div>
+        <h3 data-open-detail="${esc(p.id)}" style="cursor:pointer">${esc(p.name)}</h3>
+        <div class="product-ref">${p.reference ? 'Ref. ' + esc(p.reference) : 'Fragancias'} ${p.size ? '· ' + esc(p.size) : ''}</div>
+        <div class="product-bottom">
+          <span class="price">${euro(p.price)}</span>
+          <button class="add" data-add="${esc(p.id)}">Añadir +</button>
+        </div>
+      </div>
+    </article>
+  `).join('') : '<p class="empty">No hay productos que coincidan con tu búsqueda.</p>';
+}
+
+function openDetail(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  state.activeProductId = id;
+
+  $('#detailMedia').innerHTML = p.image
+    ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.parentElement.innerHTML='<div class=\\'detail-no-img\\'>Sin imagen disponible</div>'">`
+    : `<div class="detail-no-img">Sin imagen disponible</div>`;
+
+  $('#detailMeta').textContent = `${p.section === 'perfumeria' ? 'Perfumería' : 'Cosmética'} · ${p.category}`;
+  $('#detailTitle').textContent = p.name;
+  $('#detailRef').textContent = [p.reference ? `Ref. ${p.reference}` : '', p.size || ''].filter(Boolean).join(' · ') || 'Fragancias';
+  $('#detailPrice').textContent = euro(p.price);
+  $('#detailDesc').textContent = p.description || 'Sin descripción disponible.';
+
+  $('#detailModal').classList.add('open');
+  $('#detailModal').setAttribute('aria-hidden', 'false');
+}
+
+function closeDetail() {
+  $('#detailModal').classList.remove('open');
+  $('#detailModal').setAttribute('aria-hidden', 'true');
+}
+
+function saveCart() {
+  localStorage.setItem('essens-cart', JSON.stringify(state.cart));
+  updateCart();
+}
+
+function updateCart() {
+  const entries = Object.entries(state.cart).filter(([, q]) => q > 0);
+  const count = entries.reduce((s, [, q]) => s + q, 0);
+  const total = entries.reduce((s, [id, q]) => {
+    const p = state.products.find(x => x.id === id);
+    return s + (p ? p.price : 0) * q;
+  }, 0);
+
+  $('#cartCount').textContent = count;
+  $('#cartTotal').textContent = euro(total);
+  $('#cartItems').innerHTML = entries.length ? entries.map(([id, q]) => {
+    const p = state.products.find(x => x.id === id);
+    if (!p) return '';
+    return `
+      <div class="cart-line">
+        <div>
+          <strong>${esc(p.name)}</strong>
+          <small>${p.reference ? 'Ref. ' + esc(p.reference) + ' · ' : ''}${euro(p.price)} unidad</small>
+          <small>${euro(p.price * q)}</small>
+        </div>
+        <div class="qty">
+          <button data-qty="${esc(id)}" data-delta="-1">−</button>
+          <span>${q}</span>
+          <button data-qty="${esc(id)}" data-delta="1">+</button>
+        </div>
+      </div>`;
+  }).join('') : '<p class="empty">Tu bolsa está vacía.</p>';
+}
+
+function openCart() {
+  $('#cartDrawer').classList.add('open');
+  $('#backdrop').classList.add('open');
+  $('#cartDrawer').setAttribute('aria-hidden', 'false');
+}
+
+function closeCart() {
+  $('#cartDrawer').classList.remove('open');
+  $('#backdrop').classList.remove('open');
+  $('#cartDrawer').setAttribute('aria-hidden', 'true');
+}
+
+function toast(t) {
+  const el = $('#toast');
+  if (!el) return;
+  el.textContent = t;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+document.addEventListener('click', e => {
+  const fav = e.target.closest('[data-fav]');
+  if (fav) {
+    const id = fav.dataset.fav;
+    state.favorites = state.favorites.includes(id)
+      ? state.favorites.filter(x => x !== id)
+      : [...state.favorites, id];
+    localStorage.setItem('essens-favs', JSON.stringify(state.favorites));
+    render();
     return;
   }
 
-  lista.forEach((producto) => {
-    const tarjeta = document.createElement('div');
-    tarjeta.className = 'tarjeta';
+  const add = e.target.closest('[data-add]');
+  if (add) {
+    const id = add.dataset.add;
+    state.cart[id] = (state.cart[id] || 0) + 1;
+    saveCart();
+    toast('Añadido a tu bolsa');
+    return;
+  }
 
-    const rutaImg = obtenerImagenProducto(producto.ref);
+  const detail = e.target.closest('[data-open-detail]');
+  if (detail) {
+    openDetail(detail.dataset.openDetail);
+    return;
+  }
 
-    tarjeta.innerHTML = `
-      <img
-        src="${rutaImg}"
-        alt="${producto.nombre || producto.ref}"
-        loading="lazy"
-        onerror="this.onerror=null; this.src='${IMAGEN_POR_DEFECTO}';"
-      >
-      <div class="ref">${producto.ref}</div>
-      <div class="nombre">${producto.nombre || ''}</div>
-      <div class="precio">${producto.precio || ''}</div>
-    `;
+  const qty = e.target.closest('[data-qty]');
+  if (qty) {
+    const id = qty.dataset.qty;
+    state.cart[id] = (state.cart[id] || 0) + Number(qty.dataset.delta);
+    if (state.cart[id] <= 0) delete state.cart[id];
+    saveCart();
+    return;
+  }
 
-    contenedorCatalogo.appendChild(tarjeta);
-  });
-}
+  const jump = e.target.closest('[data-jump]');
+  if (jump) {
+    $('#sectionFilter').value = jump.dataset.jump;
+    render();
+  }
+});
 
-// Filtro del buscador
-if (buscador) {
-  buscador.addEventListener('input', (e) => {
-    const texto = e.target.value.trim().toLowerCase();
-    const filtrados = productos.filter(
-      (p) =>
-        p.ref.toLowerCase().includes(texto) ||
-        (p.nombre && p.nombre.toLowerCase().includes(texto))
-    );
-    renderizarProductos(filtrados);
-  });
-}
+['search', 'sectionFilter', 'categoryFilter', 'sort'].forEach(id => {
+  const el = $('#' + id);
+  if (el) el.addEventListener(id === 'search' ? 'input' : 'change', render);
+});
 
-// Carga inicial
-renderizarProductos(productos);
+$('#openCart').onclick = openCart;
+$('#closeCart').onclick = closeCart;
+$('#backdrop').onclick = closeCart;
+$('#clearCart').onclick = () => { state.cart = {}; saveCart(); };
+
+$('#closeDetail').onclick = closeDetail;
+$('#detailModal').addEventListener('click', e => {
+  if (e.target.id === 'detailModal') closeDetail();
+});
+$('#detailAddBtn').onclick = () => {
+  if (!state.activeProductId) return;
+  state.cart[state.activeProductId] = (state.cart[state.activeProductId] || 0) + 1;
+  saveCart();
+  toast('Añadido a tu bolsa');
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeDetail();
+});
+
+$('#shareOrder').onclick = () => {
+  const entries = Object.entries(state.cart).filter(([, q]) => q > 0);
+  if (!entries.length) { toast('Tu bolsa está vacía'); return; }
+
+  const lines = entries.map(([id, q]) => {
+    const p = state.products.find(x => x.id === id);
+    if (!p) return '';
+    return `• ${p.name}${p.reference ? ' (' + p.reference + ')' : ''} x${q} — ${euro(p.price * q)}`;
+  }).filter(Boolean);
+
+  const total = entries.reduce((s, [id, q]) => {
+    const p = state.products.find(x => x.id === id);
+    return s + (p ? p.price : 0) * q;
+  }, 0);
+
+  const msg = `Hola, quiero hacer este pedido de Fragancias:\n\n${lines.join('\n')}\n\nTotal orientativo: ${euro(total)}\n\n¿Me confirmáis disponibilidad?`;
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+};
+
+init();
